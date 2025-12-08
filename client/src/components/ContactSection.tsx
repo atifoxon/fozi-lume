@@ -6,6 +6,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 import { MapPin, Phone, Mail, Clock, Send, Instagram, Facebook } from "lucide-react";
 
 interface ContactInfo {
@@ -42,7 +44,27 @@ export default function ContactSection({ contactInfo = defaultContactInfo }: Con
     service: "",
     message: "",
   });
-  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const contactMutation = useMutation({
+    mutationFn: async (data: typeof formData) => {
+      const response = await apiRequest("POST", "/api/contact", data);
+      return response.json();
+    },
+    onSuccess: (data) => {
+      toast({
+        title: "Message Sent!",
+        description: data.message || "Thank you for reaching out. I'll get back to you within 24 hours.",
+      });
+      setFormData({ name: "", email: "", phone: "", service: "", message: "" });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Something went wrong. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -55,18 +77,7 @@ export default function ContactSection({ contactInfo = defaultContactInfo }: Con
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
-
-    // todo: remove mock functionality - replace with actual API call
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-
-    toast({
-      title: "Message Sent!",
-      description: "Thank you for reaching out. I'll get back to you within 24 hours.",
-    });
-
-    setFormData({ name: "", email: "", phone: "", service: "", message: "" });
-    setIsSubmitting(false);
+    contactMutation.mutate(formData);
   };
 
   return (
@@ -159,8 +170,8 @@ export default function ContactSection({ contactInfo = defaultContactInfo }: Con
                   />
                 </div>
 
-                <Button type="submit" size="lg" disabled={isSubmitting} data-testid="button-submit">
-                  {isSubmitting ? (
+                <Button type="submit" size="lg" disabled={contactMutation.isPending} data-testid="button-submit">
+                  {contactMutation.isPending ? (
                     "Sending..."
                   ) : (
                     <>
