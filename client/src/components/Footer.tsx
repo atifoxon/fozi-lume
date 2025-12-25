@@ -1,9 +1,10 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
-import { Instagram, Facebook, Mail, Sparkles } from "lucide-react";
+import { Instagram, Facebook, Mail } from "lucide-react";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
+import brandIcon from "@assets/generated_images/minimalist_luxury_spa_icon_design.png";
 
 interface FooterProps {
   brandName?: string;
@@ -44,8 +45,12 @@ export default function Footer({ brandName = "Elegance Beauty" }: FooterProps) {
         <div className="py-12 lg:py-16">
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12">
             <div className="lg:col-span-2">
-              <div className="flex items-center gap-2 mb-4">
-                <Sparkles className="w-5 h-5 text-primary" />
+              <div className="flex items-center gap-3 mb-4">
+                <img
+                  src={brandIcon}
+                  alt="Brand Logo"
+                  className="w-8 h-8 object-contain"
+                />
                 <span className="font-serif text-xl font-semibold">{brandName}</span>
               </div>
               <p className="text-muted-foreground text-sm max-w-md mb-6" data-testid="text-footer-tagline">
