@@ -1,5 +1,6 @@
-import { type User, type InsertUser, type ContactInquiry, type InsertContactInquiry } from "@shared/schema";
-import { randomUUID } from "crypto";
+import { users, type User, type InsertUser, contactInquiries, type ContactInquiry, type InsertContactInquiry } from "@shared/schema";
+import { db } from "./db";
+import { eq, desc } from "drizzle-orm";
 
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
@@ -9,52 +10,42 @@ export interface IStorage {
   getContactInquiries(): Promise<ContactInquiry[]>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-  private contactInquiries: Map<string, ContactInquiry>;
-
-  constructor() {
-    this.users = new Map();
-    this.contactInquiries = new Map();
-  }
-
+export class DatabaseStorage implements IStorage {
   async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user || undefined;
   }
 
   async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user || undefined;
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
+    const [user] = await db
+      .insert(users)
+      .values(insertUser)
+      .returning();
     return user;
   }
 
   async createContactInquiry(insertInquiry: InsertContactInquiry): Promise<ContactInquiry> {
-    const id = randomUUID();
-    const inquiry: ContactInquiry = {
-      id,
-      name: insertInquiry.name,
-      email: insertInquiry.email,
-      phone: insertInquiry.phone ?? null,
-      service: insertInquiry.service ?? null,
-      message: insertInquiry.message ?? null,
-      createdAt: new Date(),
-    };
-    this.contactInquiries.set(id, inquiry);
+    const [inquiry] = await db
+      .insert(contactInquiries)
+      .values({
+        name: insertInquiry.name,
+        email: insertInquiry.email,
+        phone: insertInquiry.phone ?? null,
+        service: insertInquiry.service ?? null,
+        message: insertInquiry.message ?? null,
+      })
+      .returning();
     return inquiry;
   }
 
   async getContactInquiries(): Promise<ContactInquiry[]> {
-    return Array.from(this.contactInquiries.values()).sort(
-      (a, b) => b.createdAt.getTime() - a.createdAt.getTime()
-    );
+    return await db.select().from(contactInquiries).orderBy(desc(contactInquiries.createdAt));
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
