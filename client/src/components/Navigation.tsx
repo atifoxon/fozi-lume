@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Menu, X } from "lucide-react";
+import brandIcon from "@assets/generated_images/minimalist_luxury_spa_icon_design.png";
 
 interface NavigationProps {
   brandName?: string;
@@ -48,10 +49,24 @@ export default function Navigation({ brandName = "Elegance Beauty" }: Navigation
         <div className="flex items-center justify-between gap-4 h-16 lg:h-20">
           <a
             href="#"
-            className="font-serif text-xl lg:text-2xl font-semibold tracking-tight"
+            className="flex items-center gap-3 group"
             data-testid="link-brand"
+            onClick={(e) => {
+              e.preventDefault();
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
           >
-            {brandName}
+            <div className="relative">
+              <div className="absolute -inset-1 bg-primary/20 rounded-full blur opacity-0 group-hover:opacity-100 transition-opacity" />
+              <img
+                src={brandIcon}
+                alt="Brand Logo"
+                className="w-8 h-8 lg:w-10 lg:h-10 object-contain relative transition-transform duration-300 group-hover:scale-110"
+              />
+            </div>
+            <span className="font-serif text-xl lg:text-2xl font-semibold tracking-tight">
+              Elegance <span className="text-primary">Beauty</span>
+            </span>
           </a>
 
           <div className="hidden lg:flex items-center gap-8">
